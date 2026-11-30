@@ -3,6 +3,7 @@ import json
 import re
 import tempfile
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -22,6 +23,7 @@ class FakeMonitoring:
     def __init__(self):
         self.requests = []
         self.next_status = []  # statuses to answer first, one per request
+        self.next_delay = []  # optional delay (seconds), one per request
         fake = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -29,6 +31,8 @@ class FakeMonitoring:
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 fake.requests.append((self.path, body))
                 status = fake.next_status.pop(0) if fake.next_status else 200
+                if fake.next_delay:
+                    time.sleep(fake.next_delay.pop(0))
                 if status != 200:
                     answer = {"error": {"code": "ADC_NOT_REGISTERED" if status == 404 else "INTERNAL_ERROR",
                                         "message": "test"}}
@@ -43,7 +47,10 @@ class FakeMonitoring:
                 self.send_response(status)
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
-                self.wfile.write(data)
+                try:
+                    self.wfile.write(data)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass  # a deliberately timed-out client closed its connection
 
             def log_message(self, *args):
                 pass
