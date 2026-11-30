@@ -1,0 +1,139 @@
+test_dispense_requires_confirmation_and_reduces_confirmed (test_adc.ADCTests.test_dispense_requires_confirmation_and_reduces_confirmed) ... ok
+test_duplicate_request (test_adc.ADCTests.test_duplicate_request) ... ok
+test_fault_blocks_dispensing_and_level2_clears_error (test_adc.ADCTests.test_fault_blocks_dispensing_and_level2_clears_error) ... ok
+test_level1_cannot_enter_maintenance (test_adc.ADCTests.test_level1_cannot_enter_maintenance) ... ok
+test_level1_cannot_replenish (test_adc.ADCTests.test_level1_cannot_replenish) ... ok
+test_level2_can_replenish (test_adc.ADCTests.test_level2_can_replenish) ... ok
+test_monitor_offline_buffers_and_online_acknowledges (test_adc.ADCTests.test_monitor_offline_buffers_and_online_acknowledges) ... ok
+test_T_ADC_23_timeout_retains_transaction (test_d3_adc.ADCContractTests.test_T_ADC_23_timeout_retains_transaction) ... ok
+test_T_ADC_24_warning_transmitted (test_d3_adc.ADCContractTests.test_T_ADC_24_warning_transmitted) ... ok
+test_T_ADC_43_retry_at_heartbeat_rhythm (test_d3_adc.ADCContractTests.test_T_ADC_43_retry_at_heartbeat_rhythm) ... ok
+test_T_ADC_44_alarm_breaks_retry_wait (test_d3_adc.ADCContractTests.test_T_ADC_44_alarm_breaks_retry_wait) ... ok
+test_T_ADC_45_serial_scheduler_waits_for_response (test_d3_adc.ADCContractTests.test_T_ADC_45_serial_scheduler_waits_for_response) ... ok
+test_T_ADC_46_restart_retains_unacknowledged_transaction (test_d3_adc.ADCContractTests.test_T_ADC_46_restart_retains_unacknowledged_transaction) ... FAIL
+test_T_ADC_01_correct_container (test_d3_adc.ADCPlanTests.test_T_ADC_01_correct_container) ... ok
+test_T_ADC_02_duplicate_container (test_d3_adc.ADCPlanTests.test_T_ADC_02_duplicate_container) ... ok
+test_T_ADC_03_no_user (test_d3_adc.ADCPlanTests.test_T_ADC_03_no_user) ... ok
+test_T_ADC_04_zero_stock (test_d3_adc.ADCPlanTests.test_T_ADC_04_zero_stock) ... ok
+test_T_ADC_05_stock_boundary (test_d3_adc.ADCPlanTests.test_T_ADC_05_stock_boundary) ... ok
+test_T_ADC_06_over_stock (test_d3_adc.ADCPlanTests.test_T_ADC_06_over_stock) ... ok
+test_T_ADC_07_permission (test_d3_adc.ADCPlanTests.test_T_ADC_07_permission) ... ok
+test_T_ADC_08_policy_limit (test_d3_adc.ADCPlanTests.test_T_ADC_08_policy_limit) ... ok
+test_T_ADC_09_pending_closed (test_d3_adc.ADCPlanTests.test_T_ADC_09_pending_closed) ... ok
+test_T_ADC_10_open_no_pending (test_d3_adc.ADCPlanTests.test_T_ADC_10_open_no_pending) ... ok
+test_T_ADC_11_confirm_before_close (test_d3_adc.ADCPlanTests.test_T_ADC_11_confirm_before_close) ... ok
+test_T_ADC_12_confirmation_above_request (test_d3_adc.ADCPlanTests.test_T_ADC_12_confirmation_above_request) ... ok
+test_T_ADC_13_cancel (test_d3_adc.ADCPlanTests.test_T_ADC_13_cancel) ... ok
+test_T_ADC_14_failed_close (test_d3_adc.ADCPlanTests.test_T_ADC_14_failed_close) ... ok
+test_T_ADC_15_error_clear (test_d3_adc.ADCPlanTests.test_T_ADC_15_error_clear) ... ok
+test_T_ADC_16_critical_clear (test_d3_adc.ADCPlanTests.test_T_ADC_16_critical_clear) ... ok
+test_T_ADC_17_duplicate_request (test_d3_adc.ADCPlanTests.test_T_ADC_17_duplicate_request) ... ok
+test_T_ADC_18_rejection_audited (test_d3_adc.ADCPlanTests.test_T_ADC_18_rejection_audited) ... FAIL
+test_T_ADC_19_stale_session (test_d3_adc.ADCPlanTests.test_T_ADC_19_stale_session) ... FAIL
+test_T_ADC_30_replenish_at_capacity (test_d3_adc.ADCPlanTests.test_T_ADC_30_replenish_at_capacity) ... ok
+test_T_ADC_31_replenish_over_capacity (test_d3_adc.ADCPlanTests.test_T_ADC_31_replenish_over_capacity) ... ok
+test_T_ADC_32_unknown_medication (test_d3_adc.ADCPlanTests.test_T_ADC_32_unknown_medication) ... ok
+test_T_ADC_33_unlock_failure (test_d3_adc.ADCPlanTests.test_T_ADC_33_unlock_failure) ... ok
+test_T_ADC_34_repeat_confirmation (test_d3_adc.ADCPlanTests.test_T_ADC_34_repeat_confirmation) ... ok
+test_T_ADC_35_warning_not_blocking (test_d3_adc.ADCPlanTests.test_T_ADC_35_warning_not_blocking) ... ok
+test_T_ADC_36_non_integer_quantity (test_d3_adc.ADCPlanTests.test_T_ADC_36_non_integer_quantity) ... ok
+test_T_ADC_37_zero_requested_quantity (test_d3_adc.ADCPlanTests.test_T_ADC_37_zero_requested_quantity) ... ok
+test_T_ADC_38_above_stock_same_fixture (test_d3_adc.ADCPlanTests.test_T_ADC_38_above_stock_same_fixture) ... ok
+test_T_ADC_39_unavailable_stock (test_d3_adc.ADCPlanTests.test_T_ADC_39_unavailable_stock) ... ok
+test_T_ADC_40_maintenance_blocks_dispense (test_d3_adc.ADCPlanTests.test_T_ADC_40_maintenance_blocks_dispense) ... ok
+test_T_ADC_41_zero_confirmed_quantity (test_d3_adc.ADCPlanTests.test_T_ADC_41_zero_confirmed_quantity) ... ok
+test_T_ADC_42_negative_confirmed_quantity (test_d3_adc.ADCPlanTests.test_T_ADC_42_negative_confirmed_quantity) ... ok
+test_T_ADC_47_audit_warning_visible (test_d3_adc.ADCWarningDisplayTest.test_T_ADC_47_audit_warning_visible) ... ok
+test_admin_pages_and_maintenance (test_gui_integration.DesktopWorkflowTests.test_admin_pages_and_maintenance) ... ok
+test_all_nurse_pages_open_and_restricted_navigation (test_gui_integration.DesktopWorkflowTests.test_all_nurse_pages_open_and_restricted_navigation) ... ok
+test_cancel_quarantines_inventory (test_gui_integration.DesktopWorkflowTests.test_cancel_quarantines_inventory) ... ok
+test_fault_close_failure_recovery_closes_drawer (test_gui_integration.DesktopWorkflowTests.test_fault_close_failure_recovery_closes_drawer) ... ok
+test_full_dispense_via_gui_buttons_and_textfield (test_gui_integration.DesktopWorkflowTests.test_full_dispense_via_gui_buttons_and_textfield) ... ok
+test_monitor_status_cycle_and_simulated_ack (test_gui_integration.DesktopWorkflowTests.test_monitor_status_cycle_and_simulated_ack) ... ok
+test_session_expiry_cancels_pending_and_quarantines (test_gui_integration.DesktopWorkflowTests.test_session_expiry_cancels_pending_and_quarantines) ... ok
+test_adc_id_and_medication_ids_are_kept_across_restarts (test_monitor_link.MonitorLinkTest.test_adc_id_and_medication_ids_are_kept_across_restarts) ... ok
+test_command_received_twice_is_not_applied_twice (test_monitor_link.MonitorLinkTest.test_command_received_twice_is_not_applied_twice) ... ok
+test_command_refused_in_fault_and_for_another_adc (test_monitor_link.MonitorLinkTest.test_command_refused_in_fault_and_for_another_adc) ... ok
+test_command_server_answers_over_http (test_monitor_link.MonitorLinkTest.test_command_server_answers_over_http) ... ok
+test_completed_dispense_is_sent_once_with_all_fields (test_monitor_link.MonitorLinkTest.test_completed_dispense_is_sent_once_with_all_fields) ... ok
+test_configuration_is_applied_whole_or_not_at_all (test_monitor_link.MonitorLinkTest.test_configuration_is_applied_whole_or_not_at_all) ... ok
+test_dispense_not_yet_confirmed_is_not_sent (test_monitor_link.MonitorLinkTest.test_dispense_not_yet_confirmed_is_not_sent) ... ok
+test_fault_becomes_alarm_and_state_fault (test_monitor_link.MonitorLinkTest.test_fault_becomes_alarm_and_state_fault) ... ok
+test_low_inventory_warning_is_not_sent (test_monitor_link.MonitorLinkTest.test_low_inventory_warning_is_not_sent) ... ok
+test_maintenance_command_is_applied_and_acknowledged (test_monitor_link.MonitorLinkTest.test_maintenance_command_is_applied_and_acknowledged) ... ok
+test_registers_again_on_404_then_sends_heartbeat (test_monitor_link.MonitorLinkTest.test_registers_again_on_404_then_sends_heartbeat) ... ok
+test_registers_then_sends_heartbeat_in_contract_format (test_monitor_link.MonitorLinkTest.test_registers_then_sends_heartbeat_in_contract_format) ... ok
+test_unacknowledged_transaction_is_sent_again_identical (test_monitor_link.MonitorLinkTest.test_unacknowledged_transaction_is_sent_again_identical) ... ok
+test_unknown_command_is_refused (test_monitor_link.MonitorLinkTest.test_unknown_command_is_refused) ... ok
+test_withdrawal_of_zero_is_not_a_dispensing_transaction (test_monitor_link.MonitorLinkTest.test_withdrawal_of_zero_is_not_a_dispensing_transaction) ... ok
+test_audit_log_warns_once_at_90_percent_without_blocking (test_safety_regressions.AvailabilityRegressionTests.test_audit_log_warns_once_at_90_percent_without_blocking) ... ok
+test_failed_logins_lock_only_that_account (test_safety_regressions.AvailabilityRegressionTests.test_failed_logins_lock_only_that_account) ... ok
+test_level1_recovery_login_is_refused (test_safety_regressions.AvailabilityRegressionTests.test_level1_recovery_login_is_refused) ... ok
+test_level2_recovery_login_clears_the_lockout (test_safety_regressions.AvailabilityRegressionTests.test_level2_recovery_login_clears_the_lockout) ... ok
+test_lockout_ends_after_its_duration (test_safety_regressions.AvailabilityRegressionTests.test_lockout_ends_after_its_duration) ... ok
+test_clearing_last_error_resumes_normal_even_with_warning (test_safety_regressions.SafetyRegressionTests.test_clearing_last_error_resumes_normal_even_with_warning) ... ok
+test_failed_close_enters_fault_and_quarantines_inventory (test_safety_regressions.SafetyRegressionTests.test_failed_close_enters_fault_and_quarantines_inventory) ... ok
+test_failed_unlock_enters_fault_before_logging_exception (test_safety_regressions.SafetyRegressionTests.test_failed_unlock_enters_fault_before_logging_exception) ... ok
+test_fault_mode_blocks_all_normal_inventory_mutations (test_safety_regressions.SafetyRegressionTests.test_fault_mode_blocks_all_normal_inventory_mutations) ... ok
+test_full_audit_log_cannot_modify_availability (test_safety_regressions.SafetyRegressionTests.test_full_audit_log_cannot_modify_availability) ... ok
+test_full_audit_log_cannot_modify_stock_by_correction (test_safety_regressions.SafetyRegressionTests.test_full_audit_log_cannot_modify_stock_by_correction) ... ok
+test_full_audit_log_cannot_modify_stock_by_replenishment (test_safety_regressions.SafetyRegressionTests.test_full_audit_log_cannot_modify_stock_by_replenishment) ... ok
+test_full_audit_log_cannot_register_medication_or_policy (test_safety_regressions.SafetyRegressionTests.test_full_audit_log_cannot_register_medication_or_policy) ... ok
+test_full_log_prevents_clear_and_keeps_fault_active (test_safety_regressions.SafetyRegressionTests.test_full_log_prevents_clear_and_keeps_fault_active) ... ok
+test_full_log_prevents_hardware_unlock (test_safety_regressions.SafetyRegressionTests.test_full_log_prevents_hardware_unlock) ... ok
+test_last_audit_slot_supports_completion_without_extra_record (test_safety_regressions.SafetyRegressionTests.test_last_audit_slot_supports_completion_without_extra_record) ... ok
+test_maintenance_blocks_normal_inventory_mutations (test_safety_regressions.SafetyRegressionTests.test_maintenance_blocks_normal_inventory_mutations) ... ok
+test_open_drawer_blocks_inventory_mutation (test_safety_regressions.SafetyRegressionTests.test_open_drawer_blocks_inventory_mutation) ... ok
+test_remote_unlock_does_not_assume_withdrawal_quantity (test_safety_regressions.SafetyRegressionTests.test_remote_unlock_does_not_assume_withdrawal_quantity) ... ok
+test_unconfirmed_withdrawal_marks_inventory_unavailable (test_safety_regressions.SafetyRegressionTests.test_unconfirmed_withdrawal_marks_inventory_unavailable) ... ok
+test_unlogged_fault_still_forces_fault_mode (test_safety_regressions.SafetyRegressionTests.test_unlogged_fault_still_forces_fault_mode) ... ok
+
+======================================================================
+FAIL: test_T_ADC_46_restart_retains_unacknowledged_transaction (test_d3_adc.ADCContractTests.test_T_ADC_46_restart_retains_unacknowledged_transaction)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/adc70work/3K04-project-main/adc/test_d3_adc.py", line 372, in test_T_ADC_46_restart_retains_unacknowledged_transaction
+    self.assertEqual(before['transactions'], after['transactions'],
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     'Unacknowledged transaction lost across application restart')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'type': 'dispensing', 'transactionId': '[335 chars]e1'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'type': 'dispensing', 'transactionId': '260777c7-5654-4f49-9c66-b52d9b886e4b', 'timestamp': '2026-11-30T06:02:53.000Z', 'medicationId': '8b40bb52-90b8-481b-af6f-fd06961efb3a', 'medicationName': 'Demo medication 10 mg', 'quantityInBoxes': 1, 'patientId': '5d29b43f-aba0-4625-bf08-cb414df8b1b9', 'staffMemberId': '0910914c-66d0-4280-917f-8aec81fd8e26', 'staffMemberName': 'nurse1'}
+
++ []
+- [{'medicationId': '8b40bb52-90b8-481b-af6f-fd06961efb3a',
+-   'medicationName': 'Demo medication 10 mg',
+-   'patientId': '5d29b43f-aba0-4625-bf08-cb414df8b1b9',
+-   'quantityInBoxes': 1,
+-   'staffMemberId': '0910914c-66d0-4280-917f-8aec81fd8e26',
+-   'staffMemberName': 'nurse1',
+-   'timestamp': '2026-11-30T06:02:53.000Z',
+-   'transactionId': '260777c7-5654-4f49-9c66-b52d9b886e4b',
+-   'type': 'dispensing'}] : Unacknowledged transaction lost across application restart
+
+======================================================================
+FAIL: test_T_ADC_18_rejection_audited (test_d3_adc.ADCPlanTests.test_T_ADC_18_rejection_audited)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/adc70work/3K04-project-main/adc/test_d3_adc.py", line 170, in test_T_ADC_18_rejection_audited
+    self.assertGreater(len(self.app.logger.events()), before, 'Permission rejection was not audited')
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 not greater than 1 : Permission rejection was not audited
+
+======================================================================
+FAIL: test_T_ADC_19_stale_session (test_d3_adc.ADCPlanTests.test_T_ADC_19_stale_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/adc70work/3K04-project-main/adc/test_d3_adc.py", line 178, in test_T_ADC_19_stale_session
+    with self.assertRaises(PermissionError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: PermissionError not raised
+
+----------------------------------------------------------------------
+Ran 89 tests in 27.308s
+
+FAILED (failures=3)
+Session expired. Please log in again.
