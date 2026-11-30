@@ -12,7 +12,7 @@ The two parts communicate through the interface contract of Appendix A.
 
 | Member | Built in D1/D2 | D3 work |
 | --- | --- | --- |
-| Karan | ADC (Part A) | ADC testing plan; dispense and link-drop end-to-end scenarios |
+| Karanvir Narewal | ADC (Part A) | ADC testing plan; dispense and link-drop end-to-end scenarios |
 | Malika Mehta | Monitoring System (Part B) | Monitoring testing plan; alarm end-to-end scenario; integration report |
 | Luka Maret | Monitoring System (Part B) | Scoping and gap analysis of the ADC against the contract; hazard analyses of both parts; ADC network adapter and first joint run |
 
