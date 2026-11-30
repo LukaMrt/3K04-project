@@ -25,7 +25,8 @@ class ADCApplication:
         self.access = AccessControl()
         self.hardware = HardwareInterface()
         self.inventory = InventoryManager(self.store, self.access, self.logger, self.faults, self.hardware)
-        self.dispensing = DispensingController(self.store, self.access, self.inventory, self.faults, self.hardware, self.logger)
+        self.dispensing = DispensingController(self.store, self.access, self.inventory, self.faults, self.hardware, self.logger,
+                                               session_check=lambda user: user is not None and self.current_user is user)
         self.monitor = MonitorCommunication(self.logger)
         self.current_user = None
         self.last_activity = datetime.now().astimezone()

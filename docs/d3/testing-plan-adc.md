@@ -51,8 +51,8 @@ The complete D2 `safeDispense` guard (SPEC-DISP-01) is a conjunction of eleven c
 
 | D2 condition | Evidence | Scope |
 | --- | --- | --- |
-| Active local session | 01, 03, 19, 29 | Missing user rejected; retained user after expiry fails the required controller-level check; GUI expiry cleanup passes. |
-| Medication permission | 01, 07, 18 | Denial verified; rejection audit missing. |
+| Active local session | 01, 03, 19, 29 | Missing user and expired session rejected at the controller; GUI expiry cleanup passes. |
+| Medication permission | 01, 07, 18 | Denial verified and audited. |
 | Medication available | 01, 39 | Unavailable stock denied. |
 | Quantity positive and within stock | 01, 04–06, 37–38 | Integer boundaries and selected MC/DC pairs. |
 | Policy allows | 08, 34 | Excess denied and logged; repeat confirmation required. |
@@ -61,27 +61,27 @@ The complete D2 `safeDispense` guard (SPEC-DISP-01) is a conjunction of eleven c
 | Audit writable | 01, 28 | Full audit log prevents access. |
 | Request not completed | 01, 17 | Duplicate completed request denied. |
 
-MC/DC is demonstrated for two implemented guards only. The failed stale-session test prevents claiming conformance to the complete authorization decision. No override-key behavior is invented from the lecture example.
+MC/DC is demonstrated for two implemented guards only; the other conditions of the authorization decision rest on the requirement-level evidence above. No override-key behavior is invented from the lecture example.
 
 ### Coverage achieved
 
-Executed on Linux with Python and coverage.py 7.13.3 using Xvfb for Tkinter. **89 tests ran: 86 passed, 3 failed, 0 skipped.** The full suite includes 50 pre-existing tests and 39 added tests. Failed tests contribute executed paths to coverage but do not establish conformance.
+Executed on macOS with Python 3.9 and coverage.py 7.10.7, Tkinter on the desktop. **89 tests ran: 89 passed, 0 failed, 0 skipped.** The full suite includes 50 pre-existing tests and 39 added tests. All tests passing only means that no fault these tests exercise was activated; it does not show that the ADC is correct.
 
-Overall: 1240/1725 statements (71.9%); 247/444 branch arcs (55.6%); combined coverage 68.6%. The combined figure includes unlaunched entry points and interactive UI code.
+Overall: 1256/1741 statements (72.1%); 250/448 branch arcs (55.8%); combined coverage 68.8%. The combined figure includes unlaunched entry points and interactive UI code.
 
 | Module | Statements | Branch arcs | Principal uncovered paths / reason |
 | --- | ---: | ---: | --- |
-| `access_control.py` | 13/14 (92.9%) | 8/8 (100.0%) | All measured branch arcs exercised; one uncalled log-view statement. |
+| `access_control.py` | 12/14 (85.7%) | 7/8 (87.5%) | The refusal branch of `require_level()` and the log-view statement are not called by these tests. |
 | `authentication.py` | 38/46 (82.6%) | 13/20 (65.0%) | Direct clear-lockout authorization, configuration and password-change edge cases not fully exercised. |
-| `dispensing.py` | 118/130 (90.8%) | 40/48 (83.3%) | Malformed request IDs, missing-medication policy lookup, pending ownership/no pending, stock or mode changes at completion, and legacy wrapper invalid-confirmation branch not fully exercised. |
+| `dispensing.py` | 125/137 (91.2%) | 42/50 (84.0%) | Malformed request IDs, missing-medication policy lookup, pending ownership/no pending, stock or mode changes at completion, and legacy wrapper invalid-confirmation branch not fully exercised. |
 | `inventory.py` | 65/79 (82.3%) | 14/22 (63.6%) | Invalid registration quantities, full containers, unknown policy, invalid correction amounts, policy assignment and missing records not fully exercised. |
 | `fault_manager.py` | 49/55 (89.1%) | 15/22 (68.2%) | Missing/inactive fault IDs, another blocking fault remaining, maintenance already active/fault and exit authorization paths not fully exercised. |
 | `event_logger.py` | 41/59 (69.5%) | 15/30 (50.0%) | Pruning acknowledged records at capacity, fault-log overflow, acknowledgement lookup and privileged clear paths not fully exercised. |
-| `monitor_link.py` | 219/242 (90.5%) | 60/78 (76.9%) | Registration/acknowledgement edge cases, status text, stop path and malformed/duplicate command/configuration cases not fully exercised; virtual scheduler now exercised. |
+| `monitor_link.py` | 229/252 (90.9%) | 62/80 (77.5%) | Registration/acknowledgement edge cases, status text, stop path and malformed/duplicate command/configuration cases not fully exercised; virtual scheduler now exercised. |
 | `monitor_communication.py` | 66/76 (86.8%) | 14/22 (63.6%) | Legacy simulated outbox loops, duplicate/invalid remote commands and other rejection paths not fully exercised. |
 | `hardware_interface.py` | 14/14 (100.0%) | 6/6 (100.0%) | All measured branch arcs exercised in simulated hardware. |
 | `data_store.py` | 29/32 (90.6%) | 6/6 (100.0%) | All measured branch arcs exercised; malformed hash and password utility statements not all exercised. |
-| `adc_app.py` | 51/186 (27.4%) | 2/70 (2.9%) | GUI and module drivers used; most interactive CLI menu and input branches not exercised. |
+| `adc_app.py` | 51/185 (27.6%) | 2/70 (2.9%) | GUI and module drivers used; most interactive CLI menu and input branches not exercised. |
 | `adc_gui.py` | 476/688 (69.2%) | 54/104 (51.9%) | GUI driver exercises selected pages, session expiry and audit warning display; other dialogs, timer and navigation branches remain. |
 | `models.py` | 61/61 (100.0%) | N/A | No branch arcs measured. |
 
@@ -110,8 +110,8 @@ Each module-level test uses an isolated fresh ADC fixture with real local depend
 | T-ADC-15 | Raise Error; attempt dispense; L2 tries clear before repair, then after repair | Fault within 3 s; block unlock and premature clear; return Normal after repair and clear | SR-ADC-04; INV-FAULT-1–4; SPEC-FAULT-01 r2; SPEC-FAULT-02 r1/2 | Fault within 3 s of raise call; both denials; Normal after clear | Pass |
 | T-ADC-16 | Raise Critical; resolve condition; L2 then L3 clear | Reject L2; permit L3; Normal if no blocking fault | SR-ADC-04; INV-FAULT-1–4; SPEC-FAULT-02 r3/4 | L2 PermissionError; L3 clears; Normal | Pass |
 | T-ADC-17 | Complete request; repeat same request ID | Reject duplicate; no further unlock or stock reduction | FR-DISP-05; SPEC-DISP-04 r1; INV-ID-1/2 | ValueError; no unlock; stock 9 | Pass |
-| T-ADC-18 | Active nurse; medication permission 1; request 2; audit space available | Deny unlock AND record rejection | SR-ADC-02; SPEC-DISP-01 r2; FR-LOG-02 | Denied; audit count remained 1 (no rejection event) | Fail |
-| T-ADC-19 | Previously authenticated nurse; session expired at 76 s; direct controller call with retained user object | Reject expired session at unlock boundary; no unlock | SR-ADC-02; INV-AUTH-1; SPEC-AUTH-02 r1; SPEC-AUTH-03 r3; INV-AUTH-2 | Current session cleared but controller accepted retained user; no PermissionError | Fail |
+| T-ADC-18 | Active nurse; medication permission 1; request 2; audit space available | Deny unlock AND record rejection | SR-ADC-02; SPEC-DISP-01 r2; FR-LOG-02 | Denied; no unlock; DISPENSE_REJECTED recorded with reason "medication permission denied" | Pass |
+| T-ADC-19 | Previously authenticated nurse; session expired at 76 s; direct controller call with retained user object | Reject expired session at unlock boundary; no unlock | SR-ADC-02; INV-AUTH-1; SPEC-AUTH-02 r1; SPEC-AUTH-03 r3; INV-AUTH-2 | Session cleared; controller refused the retained user with PermissionError; no unlock | Pass |
 | T-ADC-20 | Three failed logins for nurse1; correct nurse password; correct admin password | Only nurse account blocked; admin login permitted | SR-ADC-05; INV-AUTH-4; D3-D-11; SPEC-AUTH-01 r1/3/4; FR-AUTH-06 | Nurse PermissionError; admin login succeeds | Pass |
 | T-ADC-21 | Configure 1 s lockout; three failed attempts; wait 1.1 s; correct credentials | Account can log in after duration | SR-ADC-05; INV-AUTH-4; D3-D-11; SPEC-AUTH-01 r2; FR-AUTH-06 | Nurse login succeeds | Pass |
 | T-ADC-22 | Audit capacity 20; append 17 then 18 records; append another | No warning at 85%; one Warning at 90%; mode Normal; no duplicate warning | SR-ADC-05; D3-D-12; SPEC-LOG-02 r1; FR-LOG-09/12 | No warning at 17; exactly one at 18; Normal; still one | Pass |
@@ -138,7 +138,7 @@ Each module-level test uses an isolated fresh ADC fixture with real local depend
 | T-ADC-43 | Virtual clock; pending transaction; registration 200, heartbeat 503 then 200; no state changes | Retry at next 30 s cycle with identical payload and acknowledge | Contract §7 (5xx); SPEC-COM-02 r1–4; INV-ID-4 | Cycles at 0 and 30 s; one identical transaction; acknowledged | Pass |
 | T-ADC-44 | Virtual clock; heartbeat 503; new Warning at 5 s | New alarm triggers next scheduler iteration before regular retry; next normal cycle 30 s later | Contract §7 (new alarm), §4.1; SPEC-COM-02 r4; D3-D-04 | Cycles at 0, 5, 35 s; alarm sent and not resent after acknowledgement | Pass |
 | T-ADC-45 | Virtual clock; model each synchronous response taking 10 s; one worker | No second cycle before response; resume periodic dispatch after completion | Contract §7 (at most one in flight); SPEC-COM-01 | Cycles begin at 0, 40, 80 s; three requests; no overlap in single-worker model | Pass |
-| T-ADC-46 | Completed transaction; heartbeat 503; reconstruct entire ADC application with same identity file; next heartbeat 200 | Register same adcId; resend identical unacknowledged transaction | Contract §7 (ADC restarts); §3.1; D3-D-07; INV-ID-4 | Same adcId; transaction list empty after reconstruction instead of containing one pending transaction | Fail |
+| T-ADC-46 | Completed transaction; heartbeat 503; reconstruct entire ADC application with same identity file; next heartbeat 200 | Register same adcId; resend identical unacknowledged transaction | Contract §7 (ADC restarts); §3.1; D3-D-07; INV-ID-4 | Same adcId; the unacknowledged transaction was sent again, identical, after reconstruction | Pass |
 | T-ADC-47 | GUI nurse session; reduced audit capacity 20; reach 18 entries; navigate to Faults | Display Warning with audit-capacity description; mode Normal | SR-ADC-05; D3-D-12; F-ADC-06; FR-LOG-09 | One AUDIT_LOG_NEARLY_FULL row, WARNING severity and archive message; Normal | Pass |
 
 Row references (`r1`, `r2`, etc.) count data rows in the named D2 function table, excluding its header. Where a case tests only part of a row (e.g., T-ADC-34 does not verify the displayed reset time), the observed result is limited to the asserted behavior; Pass does not certify every postcondition of that specification. Cases 30/31 use legal integer additions on either side of the resulting capacity boundary (20/21). Cases 36 and 42 deliberately inject invalid inputs; they are not legal domain boundary tests. T-ADC-47 verifies display on the Faults page, not an automatic banner on every screen. D3-D-11 refines the earlier lockout recovery wording and D3-D-12 adds the 90% warning.
@@ -153,16 +153,13 @@ Row references (`r1`, `r2`, etc.) count data rows in the named D2 function table
 
 All other existing tests also ran; the table is a traced selection, not a claim that 47 rows equal the 89 individual methods.
 
-### Open failures and limits
+### Limits
 
-- **T-ADC-18:** `AccessControl.require_medication()` raises on a denied permission; `start_dispense()` does not catch and audit that exception. SR-ADC-02 requires a rejection record. Keep denial and add an auditable rejection path when log capacity permits.
-- **T-ADC-19:** the application clears `current_user` on expiry, but the controller accepts a retained `User` object without a session check. The normal GUI expiry workflow passed T-ADC-29; the direct call is a defense-in-depth gap, not evidence that a logged-out GUI user can dispense. Enforce current session validity at the controller boundary or agree and enforce an explicit trusted-caller contract.
-- **T-ADC-46:** after a failed heartbeat, a freshly constructed ADC with the persisted identity file registers with the same `adcId`, but its volatile EventLogger has lost the pending transaction. Contract §7 explicitly requires retained transactions after restart; the optional D1 inventory-restart features do not waive this agreed interface behavior. Persist pending transaction payloads and acknowledgement state atomically with stable IDs, or obtain an explicit team-approved contract revision.
-- T-ADC-15 measures reaction from software fault injection, not physical sensor detection latency. T-ADC-22/24 use reduced test capacity; the production limit is 500. T-ADC-23 shortens the HTTP timeout for deterministic execution; constants 10 s / 30 s are checked. T-ADC-43–45 execute the real scheduling loop under virtual monotonic time, including a new alarm and simulated response delay; they verify single-worker scheduling, not OS timing or arbitrary concurrent external calls. T-ADC-46 confirms the restart retention gap. T-ADC-47 verifies screen content when the user opens Faults; live refresh on every page and production-scale log capacity are not exhaustively verified. No live Monitoring System, physical cabinet or production safety certification is claimed.
+- T-ADC-15 measures reaction from software fault injection, not physical sensor detection latency. T-ADC-22/24 use reduced test capacity; the production limit is 500. T-ADC-23 shortens the HTTP timeout for deterministic execution; constants 10 s / 30 s are checked. T-ADC-43–45 execute the real scheduling loop under virtual monotonic time, including a new alarm and simulated response delay; they verify single-worker scheduling, not OS timing or arbitrary concurrent external calls. T-ADC-46 rebuilds the application in the same process with the same identity file, which also holds the outbox of unacknowledged transactions; it does not simulate a power loss during a file write. T-ADC-47 verifies screen content when the user opens Faults; live refresh on every page and production-scale log capacity are not exhaustively verified. No live Monitoring System, physical cabinet or production safety certification is claimed.
 
 ## 3.3 Integration testing within the ADC
 
-Use bottom-up integration according to Part A D2 `modular-decomposition.md` §3: start with DataStore, EventLogger, AccessControl and HardwareInterface; integrate Authentication and FaultManager next, then InventoryManager, DispensingController, Monitoring Communication Manager and finally Local UI. The newer ADC adds InventoryManager → FaultManager/HardwareInterface dependencies, GUI composition and `MonitorLink` alongside the legacy `MonitorCommunication`; drive the real local modules with unittest and Tkinter drivers, simulated drawer feedback, patched time/timeout where applicable, and replace the external Monitoring System with `FakeMonitoring` (`test_monitor_link.py`) returning 200 acknowledgements, 404 ADC_NOT_REGISTERED, 500 or timeout to exercise contract §7 retention, next-cycle resend, re-registration, virtual-clock scheduling and restart retention. T-ADC-46 fails restart retention; T-ADC-47 drives the GUI Faults page to check the audit warning.
+Use bottom-up integration according to Part A D2 `modular-decomposition.md` §3: start with DataStore, EventLogger, AccessControl and HardwareInterface; integrate Authentication and FaultManager next, then InventoryManager, DispensingController, Monitoring Communication Manager and finally Local UI. The newer ADC adds InventoryManager → FaultManager/HardwareInterface dependencies, GUI composition and `MonitorLink` alongside the legacy `MonitorCommunication`; drive the real local modules with unittest and Tkinter drivers, simulated drawer feedback, patched time/timeout where applicable, and replace the external Monitoring System with `FakeMonitoring` (`test_monitor_link.py`) returning 200 acknowledgements, 404 ADC_NOT_REGISTERED, 500 or timeout to exercise contract §7 retention, next-cycle resend, re-registration, virtual-clock scheduling and restart retention. T-ADC-46 checks restart retention; T-ADC-47 drives the GUI Faults page to check the audit warning.
 
 The near-full audit callback is wired at the application composition root, so the combined EventLogger/FaultManager warning behavior is tested there rather than asserting a new independent cyclic USES hierarchy. This follows the supplied D2 design while accounting for D3 code changes. No live Part B instance is needed.
 
@@ -177,4 +174,4 @@ python -m coverage report --omit="test_*,*test*" -m
 python -m coverage json --omit="test_*,*test*" -o evidence/adc-coverage.json
 ```
 
-On Linux use `xvfb-run -a` before the coverage run; Windows/macOS use a graphical desktop for Tkinter. Install coverage.py if needed (`python -m pip install coverage`). The expected exit code of the current full suite is 1 because of the three reported failures (89 executed, 86 passed); do not suppress them. The full test output is kept in `adc/evidence/adc-final-test-results.txt`.
+On Linux use `xvfb-run -a` before the coverage run; Windows/macOS use a graphical desktop for Tkinter. Install coverage.py if needed (`python -m pip install coverage`). The full suite is expected to end with exit code 0 (89 executed, 89 passed). The full test output is kept in `adc/evidence/adc-final-test-results.txt`.

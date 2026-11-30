@@ -10,9 +10,11 @@ class DispensingController:
     medication quantity has changed. The demo is single-process/in-memory.
     """
 
-    def __init__(self, store, access, inventory, faults, hardware, logger):
+    def __init__(self, store, access, inventory, faults, hardware, logger, session_check=None):
         self.store, self.access, self.inventory = store, access, inventory
         self.faults, self.hardware, self.logger = faults, hardware, logger
+        # session_check(user) -> True while that user's session is active (SR-ADC-02)
+        self.session_check = session_check
         self._withdrawals = {}  # policy_id -> [(timestamp, quantity)]
         self._pending = None
         self._started_requests = set()
@@ -36,6 +38,8 @@ class DispensingController:
                 ("request_id", "medication_id", "requested_quantity", "username", "drawer_closed")}
 
     def start_dispense(self, user, medication_id, quantity, request_id, repeat_confirmed=False):
+        if self.session_check is not None and not self.session_check(user):
+            raise PermissionError("No active session: log in again.")
         if self._pending is not None or self.hardware.is_open():
             raise PermissionError("Another drawer is open or a dispense is awaiting confirmation.")
         if self.faults.mode != Mode.NORMAL:
@@ -51,7 +55,15 @@ class DispensingController:
             raise ValueError("Medication unavailable.")
         if not isinstance(quantity, int) or quantity <= 0 or quantity > med.quantity:
             raise ValueError("Requested quantity exceeds available stock.")
-        self.access.require_medication(user, med, quantity)
+        try:
+            self.access.require_medication(user, med, quantity)
+        except PermissionError:
+            # SR-ADC-02: a refused request is audited, like the policy refusal below
+            self.logger.record("DISPENSE_REJECTED", getattr(user, "username", None),
+                               {"request_id": request_id, "medication_id": medication_id,
+                                "quantity": quantity, "reason": "medication permission denied"},
+                               "REJECTED")
+            raise
         policy, active, remaining = self.policy_status(medication_id)
         if quantity > remaining:
             self.logger.record("DISPENSE_REJECTED", user.username,

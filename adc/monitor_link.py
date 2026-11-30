@@ -64,6 +64,9 @@ class Identity:
     The ADC uses its own identifiers (MED-001, usernames, EVT-…); the contract wants UUID v4. Each
     one gets a random UUID the first time it crosses the interface, stored in a JSON file, so that
     the same medication, staff member or transaction always has the same UUID.
+
+    The same file keeps the outbox: every transaction sent and not yet acknowledged, exactly as
+    it was sent, so that a restarted ADC sends it again identical (contract section 7).
     """
 
     def __init__(self, path):
@@ -72,6 +75,7 @@ class Identity:
         data = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
         self.adc_id = data.get("adcId") or str(uuid.uuid4())
         self._ids = data.get("ids", {})
+        self.outbox = data.get("outbox", [])  # [{"recordId": ..., "payload": {...}}], oldest first
         self._save()
 
     def uuid_for(self, kind, key):
@@ -82,8 +86,22 @@ class Identity:
                 self._save()
             return self._ids[name]
 
+    def queue(self, record_id, payload):
+        """Adds a transaction to the outbox, once: a transaction sent again stays identical."""
+        with self._lock:
+            if all(item["recordId"] != record_id for item in self.outbox):
+                self.outbox.append({"recordId": record_id, "payload": payload})
+                self._save()
+
+    def dequeue(self, record_id):
+        """Removes an acknowledged transaction from the outbox."""
+        with self._lock:
+            self.outbox = [item for item in self.outbox if item["recordId"] != record_id]
+            self._save()
+
     def _save(self):
-        self.path.write_text(json.dumps({"adcId": self.adc_id, "ids": self._ids}, indent=2),
+        self.path.write_text(json.dumps({"adcId": self.adc_id, "ids": self._ids,
+                                         "outbox": self.outbox}, indent=2),
                              encoding="utf-8")
 
 
@@ -189,6 +207,7 @@ class MonitorLink:
             if record_id is None or ack.get("status") not in ("received", "rejected"):
                 continue
             self._done.add(record_id)
+            self.identity.dequeue(record_id)
             self._mark_acknowledged(record_id)
             if ack["status"] == "rejected":
                 self.rejected.append((record_id, ack))
@@ -205,14 +224,14 @@ class MonitorLink:
                 for med in self.app.store.list_medications()]
 
     def _pending_transactions(self):
-        pending = []
+        # New transactions join the outbox; the outbox (kept across restarts) is what is sent
         for event in self.app.logger.events():
             if event.record_id in self._done:
                 continue
             payload = self._transaction_for(event)
             if payload is not None:
-                pending.append((event.record_id, payload))
-        return pending
+                self.identity.queue(event.record_id, payload)
+        return [(item["recordId"], item["payload"]) for item in self.identity.outbox]
 
     def _transaction_for(self, event):
         """The contract transaction for an ADC audit event, or None if the event is not sent.

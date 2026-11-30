@@ -75,6 +75,7 @@ class MonitorLinkTest(unittest.TestCase):
         self.app = ADCApplication()
         self.link = self.new_link()
         self.nurse = self.app.store.get_user("nurse1")
+        self.app.current_user = self.nurse  # the nurse is logged in
 
     def tearDown(self):
         self.monitoring.close()

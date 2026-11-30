@@ -10,6 +10,7 @@ class SafetyRegressionTests(unittest.TestCase):
     def setUp(self):
         self.app = ADCApplication()
         self.nurse = self.app.store.get_user("nurse1")
+        self.app.current_user = self.nurse  # the nurse is logged in
         self.pharm = self.app.store.get_user("pharm1")
         self.admin = self.app.store.get_user("admin1")
         self.med = self.app.store.get_medication("MED-001")
