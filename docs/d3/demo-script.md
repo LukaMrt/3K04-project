@@ -107,3 +107,53 @@ Short answers; each names where the decision is written.
 | Can the Monitoring System unlock a drawer? | No: left out on purpose (D3-D-02). The only command is `set_maintenance_mode`, refused with `409` during a fault or a withdrawal (D3-D-09). |
 | What changes to add a second cabinet? | Nothing in the code: each ADC registers with its own `adcId`; a second ADC on the same machine needs another `--port` and `--identity`. |
 | Who applies a command on the ADC when nobody is logged in? | A system account, `monitoring-system`, with Level 3 rights, recorded in the ADC audit log and unusable to log in (D3-D-08). |
+
+## 6. Questions announced by the professor
+
+The professor listed these questions when describing the demo. Each member must be able to answer them for **both** parts; the PDF pages are §2 (FMEA) and §3 (testing plans).
+
+### "What are the possible failures?"
+
+Start from the method, then name the rows: "Bottom-up, from the five safety-critical functions of each part: for each module that realizes them, how can it fail and where does the failure lead. Six failure modes per part, ordered by function, not by a risk score."
+
+- **ADC:** wrong drawer unlocked (F-ADC-01); access granted to someone not allowed, or above the allowed quantity (F-ADC-02); recorded stock differs from the real stock (F-ADC-03); dispensing continues during a hazardous fault (F-ADC-04); legitimate staff locked out (F-ADC-05); audit log full, every operation refused (F-ADC-06).
+- **Monitoring System:** a dead cabinet still shown ONLINE (F-MON-01); an alarm acknowledged "received" but never stored (F-MON-02); a transaction recorded twice (F-MON-03); an alarm leaves the list without being handled, or nobody knows who handled it (F-MON-04); a command reported "delivered" but not applied (F-MON-05); an old stock figure shown as current, or an offline cabinet proposed as a source (F-MON-06).
+
+### "What is the harm of failure X?" and "How do you mitigate / prevent / detect it?"
+
+Answer in this order: **harm** (who is hurt, how) → **prevent** (the safety requirement and the module that enforces it) → **detect** (how the failure, or the attempt, becomes visible) → **tested by**.
+
+**ADC**
+
+| Failure | Harm | Prevent | Detect | Tested by |
+| --- | --- | --- | --- | --- |
+| F-ADC-01 wrong drawer | Wrong-medication dispense: patient receives a medication not prescribed | SR-ADC-01: one medication per container, checked when a medication is added; the unlock uses only the container recorded for that medication; unknown medication or container → no unlock | The dispense event records the medication and the location before the unlock; stock counts reveal the mismatch | T-ADC-01, 02, 32 |
+| F-ADC-02 unauthorized access | Overdose, or diversion of a controlled substance (e.g. morphine) | SR-ADC-02: right before the unlock, `start_dispense` checks active session, permission, quantity vs stock and policy, Normal mode, audit space; otherwise no unlock | Every rejection is recorded (`DISPENSE_REJECTED`); completed dispenses reach the Monitoring history and reports | T-ADC-03, 04, 06, 07, 08, 18, 19, 36-40 (MC/DC 01/09/10 and 01/36/37/38) |
+| F-ADC-03 stock ≠ reality | A nurse relies on stock that is not there (delayed treatment), or a missing quantity is hidden | SR-ADC-03: stock decreases only by the quantity confirmed after the drawer is closed, at most the requested one | An unconfirmed withdrawal or a drawer that fails to close marks the medication unavailable until a Level 2/3 user corrects it | T-ADC-05, 11, 12, 13, 14, 41, 42 |
+| F-ADC-04 dispensing during a fault | Wrong quantity, mechanical injury, degraded medication administered | SR-ADC-04: Error/Critical fault → Fault mode within 3 s, no unlock while blocking; clear only once the cause is gone, by Level 2/3 (Error) or Level 3 (Critical) | Fault shown on the cabinet and sent at once as an alarm, on the dashboard within 2 s (D3-D-04) | T-ADC-15, 16, 33, 35; live: E2E-02 |
+| F-ADC-05 staff locked out | Delayed treatment: a nurse cannot get an urgent medication | SR-ADC-05: failed logins lock only that account, for the configured duration | Lockout recorded in the audit log (`LOGIN_LOCKOUT`) | T-ADC-20, 21 |
+| F-ADC-06 audit log full | Cabinet unusable (delayed treatment); if it overwrote instead, loss of accountability | SR-ADC-05: a full log refuses operations rather than losing records, and a Warning is raised at 90 % so it is archived before | `AUDIT_LOG_NEARLY_FULL` shown on the cabinet and sent to the Monitoring System as an alarm | T-ADC-22, 24, 28, 47 |
+
+**Monitoring System**
+
+| Failure | Harm | Prevent | Detect | Tested by |
+| --- | --- | --- | --- | --- |
+| F-MON-01 dead cabinet shown ONLINE | Nobody checks it; a nurse relies on it: delayed treatment | SR-MON-01: `checkTimeouts` every second; UNREACHABLE at 45 s, OFFLINE at 75 s with one communication loss alarm, stored before the status changes | The communication loss alarm on the dashboard, until acknowledged | T-MON-01-04, F07; live: E2E-03 |
+| F-MON-02 alarm acknowledged but lost | A temperature excursion or a fault goes unnoticed: spoiled medication administered | SR-MON-02: `received` only after every transaction is stored; storage failure → `500` and no acknowledgement | The ADC keeps the unacknowledged alarm and sends it again (contract §7) | T-MON-F01, F02 |
+| F-MON-03 transaction recorded twice | False diversion suspicion on a nurse, or a real diversion hidden in wrong counts; two people sent to one incident | SR-MON-02: duplicate check on the transaction ID, acknowledged without storing again | A resend is answered `received` with no new record | T-MON-05, 15, F02 |
+| F-MON-04 alarm not handled / no accountability | The incident is never handled while everybody believes it is; no record of who saw it | SR-MON-03: only nurse, pharmacist or technician acknowledge; who and when recorded, never rewritten; a second acknowledgement is refused | Audit entry of each acknowledgement; the refusal names the first one | T-MON-06, 07, 14, 16, F03 |
+| F-MON-05 command "delivered" but not applied | A cabinet believed in maintenance keeps dispensing during a repair | SR-MON-04: "delivered" only for a `200` within 10 s echoing the command ID and the ADC ID; nothing sent to an OFFLINE ADC | Any other answer, or none, is shown "failed" to the sender; every sending and outcome audited | T-MON-10-13 (MC/DC 10/11/12), F04-F06 |
+| F-MON-06 old stock shown as current | A nurse is sent to an empty or offline cabinet: delayed treatment | SR-MON-05: after 45 s of silence, status and stock labelled "stale" with the last contact time; not proposed as a source | The stale label and time on the dashboard | T-MON-02, 09, F07 |
+
+If asked "prevent vs detect": prevention stops the failure from happening (the checks before an unlock, the duplicate rule); detection makes it visible when prevention is not enough or the cause is outside the software (a dead cabinet, a jammed drawer): an alarm, a stale label, an unavailable medication, an audit record.
+
+### "Which strategy did you follow for tests? Why?"
+
+**One criterion per module, chosen by what a failure of that module can cause** (lecture W9: criterion, where, and the hazard that earns it), not one criterion for the whole part.
+
+- **Branch coverage** for the modules that take safety decisions (ADC: access control, authentication, dispensing, inventory, faults, link; Monitoring: cabinet health, alarms, communication, inventory, users). Why: statement coverage can run every line without ever taking the `false` side of a threshold or a permission check, and that missing side is exactly where an unsafe unlock or a missed alarm hides.
+- **MC/DC** only where a compound condition guards a safety decision, so each condition must be shown to change the outcome on its own. ADC: `pending OR open` in `start_dispense` (T-ADC-01/09/10) and the quantity guard (T-ADC-01/36/37/38). Monitoring: the two identifier checks of `readDeliveryAnswer()` (T-MON-10/11/12). n conditions → n + 1 tests. Not everywhere: it costs tests and only matters where several conditions combine.
+- **Statement coverage** for modules that store, move or display data without deciding (ADC: data store, models, display; Monitoring: history, reporting, dashboard, clock).
+- **How the tests were derived:** from the D2 function tables, one test per row and one per boundary, legal values only: 44 s / 45 s and 75 s, 9 / 10 boxes, stock 0 / 1 and 10 / 11, policy and permission limits.
+- **Independence from the other part:** the other part is replaced by a stand-in: `FakeMonitoring` for the ADC (answers 200, 404, 5xx, timeout), `FakeAdc` for the Monitoring System; time is controlled (`ManualClock`, virtual clock). Integration within each part is bottom-up along USES.
+- **Results, honestly:** ADC 89/89 tests pass, 72.1 % of statements and 55.8 % of branches overall, lowered by the interface and entry-point code; 91.2 % / 84.0 % on `dispensing.py`. Monitoring 130/130, 86.02 % statements and 89.78 % branches; every uncovered line is listed with its reason. "All tests pass" only means that no fault these tests exercise was activated.
