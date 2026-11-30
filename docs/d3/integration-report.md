@@ -21,7 +21,7 @@
 
 | # | Problem | Root cause |
 | --- | --- | --- |
-| 1 | The first ADC prototype could not talk to the Monitoring System at all: no network transport, its own message format, non-UUID identifiers, local timestamps, uppercase values (28 gaps). | Part A never received the contract file: it built its link from the other Part B documents, and no checkpoint compared an implementation with the contract before D3. |
+| 1 | The first ADC prototype could not talk to the Monitoring System at all: no network transport, its own message format, non-UUID identifiers, local timestamps, uppercase values (28 gaps). | Part A didn't anticipate the implementation of the shared contract, and no checkpoint compared an implementation with the contract before D3. |
 | 2 | A dispense would have reached the Monitoring System as "started" and never as completed. | The ADC rewrites its audit event in place when the withdrawal is confirmed, while the Monitoring side assumed that a transaction sent again is identical (A-26); that obligation was written in Part B's documents only. |
 | 3 | During the first joint run, the "Low stock" box of the dashboard only changed on reload, while statuses and alarms were live. | The live channel (D-27) was designed for alarms and statuses only: low stock was treated as page content, and no test or demonstration scenario checked that it changes while a dashboard stays open. |
 
